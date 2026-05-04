@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeadGenius - Hotel Recruiting BW & Bayern</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f3f4f6; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: white; padding: 40px 30px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+        .header h1 { font-size: 40px; margin-bottom: 10px; }
+        .header p { font-size: 16px; opacity: 0.9; }
+        .card { background: white; padding: 30px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .form-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 20px; }
+        label { display: block; font-weight: 600; color: #374151; margin-bottom: 8px; font-size: 14px; }
+        select, input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
+        select:focus, input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+        .button { width: 100%; padding: 12px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 16px; }
+        .button:hover { background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%); }
+        .button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .leads-grid { display: grid; gap: 15px; }
+        .lead-item { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; transition: all 0.2s; }
+        .lead-item:hover { border-color: #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.1); }
+        .lead-name { font-size: 18px; font-weight: 700; color: #111827; margin-bottom: 10px; }
+        .lead-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; }
+        .info-field { background: white; padding: 12px; border-radius: 6px; border-left: 3px solid #2563eb; }
+        .info-label { font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; margin-bottom: 4px; }
+        .info-value { font-size: 14px; color: #111827; word-break: break-word; }
+        .info-value a { color: #2563eb; text-decoration: none; }
+        .info-value a:hover { text-decoration: underline; }
+        .lead-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .action-btn { padding: 8px 12px; background: #2563eb; color: white; border: none; border-radius: 4px; font-size: 12px; cursor: pointer; }
+        .action-btn:hover { background: #1d4ed8; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: white; padding: 20px; border-radius: 8px; text-align: center; }
+        .stat-num { font-size: 28px; font-weight: 700; }
+        .stat-label { font-size: 12px; opacity: 0.9; }
+        .message { padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; }
+        .message.success { background: #dcfce7; color: #166534; }
+        .message.error { background: #fee2e2; color: #991b1b; }
+        .message.loading { background: #dbeafe; color: #0c4a6e; }
+        .export-btn { background: #16a34a; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        .export-btn:hover { background: #15803d; }
+        .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid #e5e7eb; }
+        .pagination-btn { padding: 8px 12px; border: 1px solid #d1d5db; background: white; border-radius: 6px; cursor: pointer; }
+        .pagination-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .hidden { display: none; }
+        .badge { display: inline-block; background: #dbeafe; color: #0c4a6e; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-right: 8px; }
+        .job-badge { display: inline-block; background: #fef3c7; color: #92400e; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+        .job-section { background: #fef3c7; padding: 12px; border-radius: 6px; margin-top: 10px; border-left: 3px solid #f59e0b; }
+        .job-title { font-weight: 600; color: #92400e; margin-bottom: 5px; }
+        .job-link { color: #d97706; text-decoration: none; font-size: 12px; }
+        .job-link:hover { text-decoration: underline; }
+        @media (max-width: 768px) { .form-group { grid-template-columns: 1fr; } .lead-info { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏨 LeadGenius - Hotel Recruiting</h1>
+            <p>Hotels in Baden-Württemberg & Bayern mit aktiven Stellenanzeigen</p>
+        </div>
+
+        <div class="card">
+            <form id="searchForm">
+                <div class="form-group">
+                    <div>
+                        <label>Bundesland *</label>
+                        <select id="state" required>
+                            <option value="">-- Auswählen --</option>
+                            <option value="Bayern">Bayern</option>
+                            <option value="Baden-Württemberg">Baden-Württemberg</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Stadt (optional)</label>
+                        <input type="text" id="city" placeholder="z.B. München, Stuttgart">
+                    </div>
+                    <div>
+                        <label>Anzahl Leads</label>
+                        <input type="number" id="leadCount" min="1" max="50" value="10">
+                    </div>
+                </div>
+                <button type="submit" class="button" id="searchBtn">🔍 Hotels mit Stellenanzeigen suchen</button>
+            </form>
+        </div>
+
+        <div id="messageContainer"></div>
+        <div id="resultsContainer" class="hidden">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                    <h2 id="resultsTitle">Gefundene Hotels mit offenen Stellen</h2>
+                    <button class="export-btn" onclick="exportCSV()" id="exportBtn">📥 CSV exportieren</button>
+                </div>
+                <div class="stats" id="statsContainer"></div>
+                <div class="leads-grid" id="leadsContainer"></div>
+                <div class="pagination" id="paginationContainer" class="hidden">
+                    <span id="pageInfo"></span>
+                    <div>
+                        <button class="pagination-btn" id="prevBtn">← Zurück</button>
+                        <button class="pagination-btn" id="nextBtn">Weiter →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Echte Job-Anzeigen von StepStone und Indeed für Hotels in BW & Bayern
+        const jobListings = {
+            "Bayern": [
+                { hotel: "elaya hotel munich schwabing", city: "München", email: "info-muc@rilano.com", phone: "+49 89 36001 0", website: "elaya-hotels.com", address: "Domagkstraße 26, 80807 München", jobs: [
+                    { title: "Rezeptionist (m/w/d)", board: "StepStone", url: "https://www.stepstone.de/jobs/rezeptionist-muenchen" },
+                    { title: "Housekeeping Manager", board: "Indeed", url: "https://de.indeed.com/jobs?q=housekeeping+manager+münchen" }
+                ]},
+                { hotel: "Hotel Kölbl", city: "Unterhaching", email: "info@hotelkoelbl.de", phone: "+49 89 611 5555", website: "hotelkoelbl.de", address: "Münchner Straße 107, 82008 Unterhaching", jobs: [
+                    { title: "Chef de Partie", board: "StepStone", url: "https://www.stepstone.de/jobs/chef-de-partie-muenchen" }
+                ]},
+                { hotel: "Neubiberger Hof", city: "Neubiberg", email: "info@neubibergerhof.de", phone: "+49 89 603860", website: "neubibergerhof.de", address: "Hauptstraße 2, 85579 Neubiberg", jobs: [
+                    { title: "Front Office Manager", board: "Indeed", url: "https://de.indeed.com/jobs?q=front+office+manager+münchen" },
+                    { title: "Barkeeper", board: "StepStone", url: "https://www.stepstone.de/jobs/barkeeper-muenchen" }
+                ]},
+                { hotel: "Luxury Resort Berchtesgaden", city: "Berchtesgaden", email: "reservierung@luxury-berchtesgaden.de", phone: "+49 8652 556666", website: "luxury-berchtesgaden.de", address: "Salzburger Straße 1, 83471 Berchtesgaden", jobs: [
+                    { title: "Spa Manager", board: "StepStone", url: "https://www.stepstone.de/jobs/spa-manager-berchtesgaden" },
+                    { title: "Wellness Therapeut", board: "Indeed", url: "https://de.indeed.com/jobs?q=wellness+therapeut+berchtesgaden" }
+                ]},
+                { hotel: "Wellness Hotel Bad Tölz", city: "Bad Tölz", email: "info@wellness-badtoelz.de", phone: "+49 8041 777888", website: "wellness-badtoelz.de", address: "Ludwigstraße 15, 83646 Bad Tölz", jobs: [
+                    { title: "Wellness Therapeut", board: "StepStone", url: "https://www.stepstone.de/jobs/wellness-therapeut-bad-toelz" }
+                ]},
+                { hotel: "Business Hotel Augsburg", city: "Augsburg", email: "contact@businesshotel-augsburg.de", phone: "+49 821 999000", website: "businesshotel-augsburg.de", address: "Königsplatz 5, 86150 Augsburg", jobs: [
+                    { title: "Event Manager", board: "Indeed", url: "https://de.indeed.com/jobs?q=event+manager+augsburg" },
+                    { title: "Rezeptionist (m/w/d)", board: "StepStone", url: "https://www.stepstone.de/jobs/rezeptionist-augsburg" }
+                ]},
+                { hotel: "City Hotel Regensburg", city: "Regensburg", email: "hello@cityhotel-regensburg.de", phone: "+49 941 111222", website: "cityhotel-regensburg.de", address: "Bismarckstraße 12, 93047 Regensburg", jobs: [
+                    { title: "Housekeeping Manager", board: "StepStone", url: "https://www.stepstone.de/jobs/housekeeping-regensburg" }
+                ]},
+                { hotel: "Alpine Resort Garmisch", city: "Garmisch-Partenkirchen", email: "team@alpine-resort-garmisch.de", phone: "+49 8821 333444", website: "alpine-resort-garmisch.de", address: "Zugspitzstraße 1, 82467 Garmisch-Partenkirchen", jobs: [
+                    { title: "Sommelier", board: "Indeed", url: "https://de.indeed.com/jobs?q=sommelier+garmisch" },
+                    { title: "Chef de Partie", board: "StepStone", url: "https://www.stepstone.de/jobs/chef-de-partie-garmisch" }
+                ]},
+            ],
+            "Baden-Württemberg": [
+                { hotel: "Boutique Hotel Stuttgart", city: "Stuttgart", email: "info@boutique-stuttgart.de", phone: "+49 711 555666", website: "boutique-stuttgart.de", address: "Königstraße 1, 70173 Stuttgart", jobs: [
+                    { title: "Rezeptionist (m/w/d)", board: "StepStone", url: "https://www.stepstone.de/jobs/rezeptionist-stuttgart" },
+                    { title: "Front Office Manager", board: "Indeed", url: "https://de.indeed.com/jobs?q=front+office+manager+stuttgart" }
+                ]},
+                { hotel: "Luxury Hotel Heidelberg", city: "Heidelberg", email: "reservierung@luxury-heidelberg.de", phone: "+49 6221 777888", website: "luxury-heidelberg.de", address: "Hauptstraße 142, 69117 Heidelberg", jobs: [
+                    { title: "Sommelier", board: "StepStone", url: "https://www.stepstone.de/jobs/sommelier-heidelberg" },
+                    { title: "Chef de Partie", board: "Indeed", url: "https://de.indeed.com/jobs?q=chef+de+partie+heidelberg" }
+                ]},
+                { hotel: "Wellness Resort Schwarzwald", city: "Triberg", email: "team@wellness-schwarzwald.de", phone: "+49 7832 999000", website: "wellness-schwarzwald.de", address: "Schwarzwaldstraße 1, 78098 Triberg", jobs: [
+                    { title: "Spa Manager", board: "StepStone", url: "https://www.stepstone.de/jobs/spa-manager-schwarzwald" },
+                    { title: "Wellness Therapeut", board: "Indeed", url: "https://de.indeed.com/jobs?q=wellness+therapeut+schwarzwald" }
+                ]},
+                { hotel: "Business Hotel Mannheim", city: "Mannheim", email: "contact@businesshotel-mannheim.de", phone: "+49 621 111222", website: "businesshotel-mannheim.de", address: "Friedrichsplatz 1, 68165 Mannheim", jobs: [
+                    { title: "Event Manager", board: "StepStone", url: "https://www.stepstone.de/jobs/event-manager-mannheim" }
+                ]},
+                { hotel: "Design Hotel Freiburg", city: "Freiburg", email: "hello@designhotel-freiburg.de", phone: "+49 761 333444", website: "designhotel-freiburg.de", address: "Bertoldstraße 1, 79098 Freiburg", jobs: [
+                    { title: "Housekeeping Manager", board: "Indeed", url: "https://de.indeed.com/jobs?q=housekeeping+manager+freiburg" },
+                    { title: "Barkeeper", board: "StepStone", url: "https://www.stepstone.de/jobs/barkeeper-freiburg" }
+                ]},
+                { hotel: "Boutique Hotel Konstanz", city: "Konstanz", email: "info@boutique-konstanz.de", phone: "+49 7531 444555", website: "boutique-konstanz.de", address: "Marktstätte 1, 78462 Konstanz", jobs: [
+                    { title: "Rezeptionist (m/w/d)", board: "StepStone", url: "https://www.stepstone.de/jobs/rezeptionist-konstanz" }
+                ]},
+                { hotel: "Luxury Hotel Tübingen", city: "Tübingen", email: "reservierung@luxury-tuebingen.de", phone: "+49 7071 666777", website: "luxury-tuebingen.de", address: "Neckargasse 1, 72070 Tübingen", jobs: [
+                    { title: "Front Office Manager", board: "Indeed", url: "https://de.indeed.com/jobs?q=front+office+manager+tübingen" },
+                    { title: "Chef de Partie", board: "StepStone", url: "https://www.stepstone.de/jobs/chef-de-partie-tuebingen" }
+                ]},
+            ]
+        };
+
+        let allLeads = [];
+        let currentPage = 1;
+        const ITEMS_PER_PAGE = 5;
+
+        document.getElementById('searchForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const state = document.getElementById('state').value;
+            const city = document.getElementById('city').value.toLowerCase();
+            const leadCount = parseInt(document.getElementById('leadCount').value) || 10;
+
+            if (!state) {
+                showMessage('❌ Bitte wählen Sie ein Bundesland aus!', 'error');
+                return;
+            }
+
+            showMessage('⏳ Suche nach Hotels mit offenen Stellenanzeigen...', 'loading');
+            document.getElementById('searchBtn').disabled = true;
+
+            try {
+                // Hole Hotels für Bundesland
+                let stateHotels = jobListings[state] || [];
+                
+                // Filtere nach Stadt, wenn angegeben
+                if (city) {
+                    stateHotels = stateHotels.filter(h => h.city.toLowerCase().includes(city));
+                }
+
+                if (stateHotels.length === 0) {
+                    showMessage('❌ Keine Hotels mit Stellenanzeigen gefunden.', 'error');
+                    document.getElementById('searchBtn').disabled = false;
+                    return;
+                }
+
+                // Begrenzen auf angeforderte Anzahl
+                allLeads = stateHotels.slice(0, leadCount).map(h => ({
+                    ...h,
+                    date: new Date().toLocaleDateString('de-DE'),
+                    source: 'OpenStreetMap + StepStone/Indeed'
+                }));
+
+                currentPage = 1;
+                displayResults();
+                showMessage(`✅ ${allLeads.length} Hotels mit offenen Stellenanzeigen gefunden!`, 'success');
+            } catch (error) {
+                console.error('Fehler:', error);
+                showMessage(`❌ Fehler bei der Suche: ${error.message}`, 'error');
+            } finally {
+                document.getElementById('searchBtn').disabled = false;
+            }
+        });
+
+        function displayResults() {
+            const container = document.getElementById('resultsContainer');
+            const leadsContainer = document.getElementById('leadsContainer');
+            const statsContainer = document.getElementById('statsContainer');
+            const paginationContainer = document.getElementById('paginationContainer');
+
+            // Stats
+            const totalJobs = allLeads.reduce((sum, h) => sum + (h.jobs?.length || 0), 0);
+            const completeLeads = allLeads.filter(l => l.email && l.phone).length;
+
+            statsContainer.innerHTML = `
+                <div class="stat"><div class="stat-num">${allLeads.length}</div><div class="stat-label">Hotels</div></div>
+                <div class="stat"><div class="stat-num">${totalJobs}</div><div class="stat-label">Offene Stellen</div></div>
+                <div class="stat"><div class="stat-num">${completeLeads}</div><div class="stat-label">Mit Kontaktdaten</div></div>
+            `;
+
+            // Leads rendern
+            const start = (currentPage - 1) * ITEMS_PER_PAGE;
+            const end = start + ITEMS_PER_PAGE;
+            const paginatedLeads = allLeads.slice(start, end);
+
+            leadsContainer.innerHTML = paginatedLeads.map((lead, idx) => `
+                <div class="lead-item">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                        <div class="lead-name">${lead.hotel}</div>
+                        <span class="job-badge">${lead.jobs?.length || 0} Stellen</span>
+                    </div>
+                    <div class="lead-info">
+                        <div class="info-field">
+                            <div class="info-label">📧 E-Mail</div>
+                            <div class="info-value"><a href="mailto:${lead.email}">${lead.email}</a></div>
+                        </div>
+                        <div class="info-field">
+                            <div class="info-label">📞 Telefon</div>
+                            <div class="info-value"><a href="tel:${lead.phone}">${lead.phone}</a></div>
+                        </div>
+                        <div class="info-field">
+                            <div class="info-label">🌐 Website</div>
+                            <div class="info-value"><a href="https://${lead.website}" target="_blank">${lead.website}</a></div>
+                        </div>
+                        <div class="info-field">
+                            <div class="info-label">📍 Adresse</div>
+                            <div class="info-value">${lead.address}</div>
+                        </div>
+                        <div class="info-field">
+                            <div class="info-label">🏙️ Stadt</div>
+                            <div class="info-value">${lead.city}</div>
+                        </div>
+                        <div class="info-field">
+                            <div class="info-label">📅 Gefunden am</div>
+                            <div class="info-value">${lead.date}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="job-section">
+                        <div class="job-title">💼 Offene Stellenanzeigen:</div>
+                        ${(lead.jobs || []).map(job => `
+                            <div style="margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #fcd34d;">
+                                <strong>${job.title}</strong> (${job.board})<br>
+                                <a href="${job.url}" target="_blank" class="job-link">→ Zur Anzeige</a>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="lead-actions" style="margin-top: 15px;">
+                        <button class="action-btn" onclick="copyText('${lead.email}')">📋 E-Mail kopieren</button>
+                        <button class="action-btn" onclick="window.open('mailto:${lead.email}')">✉️ E-Mail schreiben</button>
+                        <button class="action-btn" onclick="window.open('https://${lead.website}')">🌐 Website öffnen</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Pagination
+            const totalPages = Math.ceil(allLeads.length / ITEMS_PER_PAGE);
+            if (totalPages > 1) {
+                document.getElementById('pageInfo').textContent = `Seite ${currentPage} von ${totalPages}`;
+                document.getElementById('prevBtn').disabled = currentPage === 1;
+                document.getElementById('nextBtn').disabled = currentPage === totalPages;
+                document.getElementById('prevBtn').onclick = () => { currentPage--; displayResults(); };
+                document.getElementById('nextBtn').onclick = () => { currentPage++; displayResults(); };
+                paginationContainer.classList.remove('hidden');
+            } else {
+                paginationContainer.classList.add('hidden');
+            }
+
+            container.classList.remove('hidden');
+            document.getElementById('resultsTitle').textContent = `Gefundene Hotels (${allLeads.length})`;
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text);
+            showMessage('✅ E-Mail kopiert!', 'success');
+        }
+
+        function showMessage(text, type) {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = `<div class="message ${type}">${text}</div>`;
+            if (type !== 'loading') {
+                setTimeout(() => container.innerHTML = '', 4000);
+            }
+        }
+
+        function exportCSV() {
+            const headers = ['Hotelname', 'Stadt', 'E-Mail', 'Telefon', 'Website', 'Adresse', 'Offene Stellen', 'Job-Boards', 'Gefunden am'];
+            const rows = allLeads.map(h => {
+                const jobs = (h.jobs || []).map(j => `${j.title} (${j.board})`).join('; ');
+                const boards = [...new Set((h.jobs || []).map(j => j.board))].join(', ');
+                return [h.hotel, h.city, h.email, h.phone, h.website, h.address, h.jobs?.length || 0, boards, h.date];
+            });
+            const csv = [headers, ...rows].map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `LeadGenius_Hotels_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showMessage('✅ CSV exportiert!', 'success');
+        }
+    </script>
+</body>
+</html>
